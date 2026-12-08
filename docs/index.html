@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>QR job traveler and live WIP board for job shops · Open MSME</title>
+<meta name="description" content="Free offline Android and iOS app for machine shops and job shops: print a QR traveler for each job, scan at the start and end of every operation, and see every open job, where it is and how long it has sat idle. Data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="QR job traveler and live WIP board for job shops">
+<meta property="og:description" content="Print a QR on the route card, scan at each operation, and answer &quot;where is my part?&quot; from one screen. No account, no cloud.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">QR traveler &amp; WIP board</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Manufacturing · India + Philippines</div>
+      <h1>QR job traveler and live WIP board for job shops</h1>
+      <p class="lede">Once the route card leaves the office, nobody can see where the part is &mdash; and the owner spends the day answering &ldquo;where is my job?&rdquo;. Print a QR on the traveler, have operators scan it at the start and end of each operation, and one screen shows every open job, the operation it is at, and how long it has been sitting idle.</p>
+      <div class="who">
+        <span class="pill">Multi-operation job shops: cutting, turning, milling, QC, dispatch</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>Every job gets a <strong>traveler</strong> &mdash; the route card that goes with the part &mdash; printed from the phone. It carries one QR code for the job and one for each operation on its route, plus blank boxes for start, finish and initials, so it still works as a paper card when the phone is not to hand.</p>
+        <p>At each machine the operator scans the card twice: once when the part goes on, once when it comes off. The app checks each scan before it writes it: operations go in route order, only one runs at a time, a finished operation cannot be finished again, and the camera reading the same card twice in a few seconds is not taken for a two-second operation. A refused scan says why, in a sentence the operator can act on.</p>
+        <p>From those scans the <strong>live WIP board</strong> works out, for every open job, the operation it is at, whether someone is working on it, and how long it has sat untouched since it last moved. Parts idle longer than your threshold (60 minutes unless you change it) are marked <strong>stalled</strong> and go to the top. A strip above the list shows each operation&rsquo;s load &mdash; how many jobs are running there and how many are queued for it &mdash; so a bottleneck at, say, QC is visible at a glance.</p>
+        <p>When a job finishes, its <strong>lead time</strong> splits exactly into <strong>work</strong> (time on a machine) and <strong>waiting</strong> (time in queues). In most job shops the waiting is the larger number, and this is the screen that shows it.</p>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Small machine shops and fabrication job shops in India and the Philippines where a part hops across several operations &mdash; cutting, turning, milling, heat treatment, QC, dispatch &mdash; and where the owner, not an ERP, knows where everything is. It needs one phone for the owner and, ideally, one cheap phone or a USB barcode scanner at the shop floor. No sign-up and no server.</p>
+
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>Create the job: job number, part, quantity, and its route &mdash; one operation per line, starting from your shop&rsquo;s standard route.</li>
+          <li>Share the traveler to print. It is an SVG page that any phone or PC browser opens and prints sharply. Attach it to the job.</li>
+          <li>At each operation the operator scans the operation&rsquo;s QR (or the job QR, which means &ldquo;the next step&rdquo;) when work starts and again when it ends. A USB or Bluetooth scanner works too, and so does typing the job number.</li>
+          <li>The board updates at once: where each job is, what is running, what is idle and for how long. It refreshes itself every 30 seconds.</li>
+          <li>A wrong scan is undone, not edited &mdash; the job&rsquo;s latest scan comes off the log. An operation a job does not need can be skipped by the owner.</li>
+          <li>Export the scan log and a per-job summary (lead, work and waiting minutes) as CSV whenever you want them in a spreadsheet.</li>
+        </ol>
+
+        <h2>A worked example</h2>
+        <p>Job <code>J-1042</code>, 20 flanges, route Cutting &rarr; Turning &rarr; Milling &rarr; QC &rarr; Dispatch, released at 09:00. The stall threshold is 60 minutes.</p>
+<pre><code>09:10  scan op 1   Started Cutting on J-1042
+09:40  scan op 1   Finished Cutting on J-1042
+11:30  board       J-1042  STALLED · idle 1h 50m
+                   Waiting for Turning · Cutting done
+                   Turning: 0 running · 1 waiting
+11:40  scan op 2   Started Turning on J-1042
+13:10  scan job    Finished Turning on J-1042
+13:30  scan job    Started Milling on J-1042
+       ... Milling 13:30–14:30, QC 14:40–14:55,
+           Dispatch 15:30–15:35
+15:35  scan op 5   Finished Dispatch on J-1042 — job complete
+
+Lead 6h 35m · work 3h 20m · waiting 3h 15m</code></pre>
+        <p>The part was on a machine for 200 minutes and in a queue for 195 &mdash; ten before cutting, two hours between cutting and turning (the stall the board flagged at 11:30), twenty, ten, and thirty-five more. Had someone scanned operation 3 at 11:00, the app would have refused it: <em>&ldquo;J-1042 is waiting for Turning (operation 2), not Milling. Operations go in route order.&rdquo;</em></p>
+        <p>This is the traveler the app printed for that job (the QR codes are real and scan):</p>
+        <p><a href="assets/example-traveler.svg"><img src="assets/example-traveler.svg" width="560" alt="Example printed traveler for job J-1042: job details and a job QR at the top, then a row per operation with its own QR code and blank start, finish and initials boxes."></a></p>
+
+        <h2>What is inside the QR codes</h2>
+        <p>Plain text, readable by any scanner: <code>WIP1|J-1042</code> for the job and <code>WIP1|J-1042|3</code> for operation 3. <code>WIP1</code> marks the format, so a payment QR or a supplier&rsquo;s label scanned by mistake is refused rather than taken for a job. Typed by hand, <code>j-1042</code> means the job and <code>J-1042 #3</code> means operation 3.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone, or start an emulator, and run:</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/qr-job-traveler-live-wip-board.git
+cd qr-job-traveler-live-wip-board
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+
+flutter test                # scan rules, board, traveler, export
+flutter analyze
+
+flutter build apk --release # Android
+flutter build ios --release # iOS, on a Mac with Xcode</code></pre>
+        <p>The app asks for the camera the first time you open the scan screen. If you refuse it, or the phone has no camera, scanning still works through the text field &mdash; with a USB or Bluetooth scanner, or by typing.</p>
+
+        <h2>What it stores</h2>
+        <p>One document on the phone holding your jobs, your settings and the scan log. Positions on the board are never stored: they are worked out from the scans every time, so the board can never disagree with the log.</p>
+        <p>There is no account, no server, no sync and no analytics, and the app&rsquo;s own code makes no network calls. Camera decoding is done on the phone by the platform barcode library (Google ML Kit on Android, Apple&rsquo;s on iOS) through the <code>mobile_scanner</code> plugin; see the README for what that library brings with it.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat">
+          <h3>Printable QR traveler</h3>
+          <p>One QR for the job, one per operation, and paper boxes for start, finish and initials. Long routes make the page longer, never the codes smaller.</p>
+        </div>
+        <div class="feat">
+          <h3>Scan rules that hold</h3>
+          <p>Route order, one operation at a time, no double finishes, and a guard against the camera reading the same card twice.</p>
+        </div>
+        <div class="feat">
+          <h3>Live board</h3>
+          <p>Every open job, its current operation, running or idle, and for how long. Stalled parts first.</p>
+        </div>
+        <div class="feat">
+          <h3>Load by operation</h3>
+          <p>How many jobs are running at, and queued for, each operation &mdash; the bottleneck is the one with the long queue.</p>
+        </div>
+        <div class="feat">
+          <h3>Work vs waiting</h3>
+          <p>Each job&rsquo;s lead time split exactly into machine time and queue time, on screen and in the CSV.</p>
+        </div>
+        <div class="feat">
+          <h3>Camera, USB scanner or keyboard</h3>
+          <p>All three go through the same checks. A shop with no spare phone can use a cheap wedge scanner.</p>
+        </div>
+        <div class="feat">
+          <h3>Undo, not edit</h3>
+          <p>A mistaken scan comes off the log; nothing is overwritten. The owner can skip an operation a job does not need.</p>
+        </div>
+        <div class="feat">
+          <h3>Manual export</h3>
+          <p>Scan log and per-job summary as CSV &mdash; your backup and your spreadsheet input.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> There is <strong>no sync between phones</strong>. The board lives on the phone that records the scans, so it is &ldquo;live&rdquo; for whoever holds that phone &mdash; typically one phone at a central scan point, or the owner&rsquo;s phone with a USB scanner at the shop floor. Several phones scanning separately each see only their own scans. There is <strong>no automatic backup</strong>: the CSV export is the backup.</p>
+        <p>Times are <strong>clock time</strong>, not shift time: a part that waits overnight shows the night as idle. There are no shifts, holidays, machine calendars, scheduling, capacity planning, costing, rework loops (an operation is started and finished once per job), split lots, or partial quantities per operation.</p>
+        <p>It records what operators scan; it does not know whether they scanned at the right moment. The numbers are only as good as the scanning habit.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
